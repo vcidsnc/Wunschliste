@@ -160,6 +160,12 @@
       price: "", link: "", status: "offen", due: "", note: ""
     });
 
+    const [secretNumber, setSecretNumber] = useState(() => Math.floor(Math.random() * 100) + 1);
+    const [guess, setGuess] = useState("");
+    const [message, setMessage] = useState("Rate eine Zahl zwischen 1 und 100.");
+    const [attempts, setAttempts] = useState(0);
+    const [gameWon, setGameWon] = useState(false);
+
     const filtered = useMemo(() => {
       let list = items.slice();
       if (query.trim()) {
@@ -221,6 +227,34 @@
     }
     function setAllFilteredToCart(on){
       setCfg((c)=>{ const set = new Set(c.cart || []); for (const it of filtered){ on ? set.add(it.id) : set.delete(it.id); } return { ...c, cart: Array.from(set) }; });
+    }
+    function startNewGame(){
+      setSecretNumber(Math.floor(Math.random() * 100) + 1);
+      setGuess("");
+      setMessage("Rate eine Zahl zwischen 1 und 100.");
+      setAttempts(0);
+      setGameWon(false);
+    }
+    function checkGuess(){
+      const parsedGuess = Number.parseInt(guess, 10);
+      if (!Number.isFinite(parsedGuess)) {
+        setMessage("Bitte gib eine gültige Zahl ein.");
+        return;
+      }
+
+      setAttempts((prev) => prev + 1);
+
+      if (parsedGuess < secretNumber) {
+        setMessage("Zu klein – versuch es nochmal.");
+        return;
+      }
+      if (parsedGuess > secretNumber) {
+        setMessage("Zu groß – versuch es nochmal.");
+        return;
+      }
+
+      setMessage("Richtig! 🎉");
+      setGameWon(true);
     }
 
     const themeGrad = {
@@ -420,6 +454,30 @@
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="card pad" style={{ marginTop: 12 }}>
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>Zahlenraten</div>
+            <div className="row" style={{ alignItems: "end" }}>
+              <div style={{ width: 180 }}>
+                <label className="label">Dein Tipp</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={guess}
+                  onChange={(e)=>setGuess(e.target.value)}
+                  disabled={gameWon}
+                />
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="btn primary" onClick={checkGuess} disabled={gameWon}>Prüfen</button>
+                <button className="btn" onClick={startNewGame}>Neues Spiel</button>
+              </div>
+            </div>
+            <div className="listnote" style={{ marginTop: 8 }}>{message}</div>
+            <div className="listnote">Versuche: {attempts}</div>
           </div>
 
           <div className="grid" style={{ marginTop: 12 }}>
